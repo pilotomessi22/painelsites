@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel de vendas</title>
+<meta name="claude:search" content="Painel de vendas de sites para negócios locais, um CRM simples para telemarketing. Mostra a próxima empresa para ligar com roteiro pronto e editável, registra o resultado da ligação, guarda a agenda de reuniões e soma a comissão da vendedora. Visual azul-lagoa com um moinho de sal que gira a cada ligação.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav aria-label="Principal">
+  <a href="#hoje">Hoje</a><a href="#empresas">Empresas</a><a href="#agenda">Agenda</a><a href="#comissao">Comissão</a><a href="#gestao">Gestão</a>
+</nav>
+<p id="aviso" role="status" hidden></p>
+<main id="tela" tabindex="-1"></main>
+<dialog id="folha" aria-label="Detalhes"></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

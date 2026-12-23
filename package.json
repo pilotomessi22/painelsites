@@ -1,0 +1,1 @@
+{"name":"painelsites","private":true,"type":"module","scripts":{"start":"npx -y serve app","test":"node --test testes/logica.test.mjs"}}

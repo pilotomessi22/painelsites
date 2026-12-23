@@ -1,0 +1,88 @@
+/* Salinas da Região dos Lagos: água funda, sal branco, sol e a boia coral. */
+:root{color-scheme:light dark;
+--agua:light-dark(#0b4a6b,#0c3d57);--fundo:light-dark(#fff,#0a2230);--placa:light-dark(#eaf3f7,#12384c);--tinta:light-dark(#0c2433,#edf6fa);
+--fraca:light-dark(#4b6472,#a6c1ce);--linha:light-dark(#cbdde6,#24506a);--sol:#ffc93c;--noite:#0c2433;--boia:light-dark(#c8322b,#ff8f85);--elo:light-dark(#0b4a6b,#9ed8f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.01em}h3{font-size:16px;font-weight:800}
+a{color:var(--elo)}.fraca{color:var(--fraca)}.p{font-size:14px}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px;box-shadow:0 0 0 2px var(--noite)}main:focus{outline:0}
+.caixa{max-width:1080px;margin:auto;padding:24px 16px;display:grid;gap:16px}.caixa+.caixa{padding-top:8px}
+
+nav{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:var(--agua);padding:6px 4px max(6px,env(safe-area-inset-bottom))}
+nav a{color:#fff;text-decoration:none;text-align:center;font-size:13px;font-weight:600;padding:12px 0;border-radius:10px}
+nav a[aria-current]{background:#fff;color:#0b4a6b}
+#aviso{background:var(--sol);color:var(--noite);padding:10px 16px;text-align:center;font-size:14px;font-weight:600}
+
+button,.bt{font:inherit;font-weight:600;line-height:1.2;min-height:46px;padding:11px 16px;border-radius:12px;border:2px solid var(--linha);background:var(--fundo);color:var(--tinta);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;transition:transform .12s}
+button:active,.bt:active{transform:scale(.96)}button:disabled{opacity:.5;cursor:default}
+.forte{background:var(--sol);border-color:var(--sol);color:var(--noite);font-weight:800}
+.nua{border-color:transparent;background:none;color:var(--elo);padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.perigo{color:var(--boia)}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.entre{justify-content:space-between}
+
+/* Hoje */
+.lagoa{background:var(--agua);color:#fff;overflow:hidden}
+.lagoa .caixa{padding-bottom:28px}
+.topo{display:grid;grid-template-columns:1fr 112px;gap:12px;align-items:end}
+.topo svg{width:112px;display:block}.topo p{margin-top:8px}
+#pas{transform-box:view-box;transform-origin:60px 52px;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.salina{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.salina i{height:20px;background:#ffffff26;border-radius:3px;transform:skewX(-12deg)}.salina i.sal{background:#fff}
+.salina i.novo{animation:sal .7s both}@keyframes sal{from{background:#ffffff26}40%{background:var(--sol);transform:skewX(-12deg) scaleY(1.35)}}
+.proxima{background:var(--fundo);color:var(--tinta);border-radius:20px;padding:20px;display:grid;gap:14px}
+.proxima .acoes{display:grid}.proxima h2{font-size:28px}.gancho{font-size:18px;line-height:1.45}
+.tag{font-size:14px;font-weight:600;padding:3px 10px;border-radius:8px;background:var(--placa)}.tag.alta{background:var(--sol);color:var(--noite)}.tag.nao{background:var(--boia);color:var(--fundo)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dinheiro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px}
+.dinheiro dt{font-size:14px;color:var(--fraca)}.dinheiro dd{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dinheiro.g dd{font-size:clamp(26px,8vw,46px)}
+
+/* Listas */
+.filtros{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;margin:0 -16px;scrollbar-width:none}
+.filtros button{flex:none;min-height:44px;font-size:15px}.filtros [aria-pressed=true]{background:var(--agua);border-color:var(--agua);color:#fff}
+.lista>li{border-top:1px solid var(--linha)}.lista>li:last-child{border-bottom:1px solid var(--linha)}
+.item{width:100%;border:0;border-radius:0;background:none;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 4px;text-align:left;justify-items:start;font-weight:400}
+.item b{font-size:17px}.item .p{grid-column:1}.item .tag{grid-area:1/2/3;align-self:center}
+.vazio{background:var(--placa);border-radius:16px;padding:22px;display:grid;gap:12px;justify-items:start}
+.barra{display:grid;grid-template-columns:9.5em 1fr 2.5em;gap:10px;align-items:center;font-size:15px}
+.barra i{height:18px;background:var(--agua);border-radius:4px;min-width:3px}.barra b{text-align:right}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .barra i{background:#58b5df}}:root[data-theme=dark] .barra i{background:#58b5df}
+
+/* Formulários */
+label,fieldset{display:grid;gap:5px;font-weight:600;font-size:15px;border:0;padding:0;margin:0}
+input,select,textarea{font:inherit;font-weight:400;font-size:16px;width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--linha);border-radius:10px;background:var(--fundo);color:var(--tinta)}
+textarea{min-height:110px;resize:vertical;field-sizing:content}
+form{display:grid;gap:14px}.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.escolhas{display:flex;flex-wrap:wrap;gap:8px}.escolhas label{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--linha);border-radius:10px;cursor:pointer}
+.escolhas input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.escolhas label:has(:checked){background:var(--agua);border-color:var(--agua);color:#fff}.escolhas label:has(:focus-visible){outline:3px solid var(--sol)}
+.alerta{color:var(--boia);font-weight:600;font-size:15px}.alerta:empty{display:none}
+
+/* Ficha */
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--fundo);color:var(--tinta);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0c2433b3}
+dialog[open]{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+.cab{position:sticky;top:0;z-index:2;background:var(--agua);color:#fff;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.cab button{background:#ffffff1f;border:0;color:#fff}.cab p{font-size:14px}
+.corpo{padding:18px 16px 28px;display:grid;gap:22px}.corpo>section{display:grid;gap:12px}
+.falas{display:grid;gap:16px}.falas h3{color:var(--fraca);font-size:14px;font-weight:600;margin-bottom:4px}
+.falas p{background:var(--placa);border-radius:4px 16px 16px;padding:14px 16px;font-size:18px;line-height:1.45}
+.falas .preco p{background:none;border:2px dashed var(--linha)}
+details{border-top:1px solid var(--linha)}details:last-of-type{border-bottom:1px solid var(--linha)}summary{padding:13px 2px;font-weight:600;cursor:pointer}details p{padding:0 2px 16px}
+.resultado{position:sticky;bottom:0;background:var(--fundo);border-top:2px solid var(--linha);padding:12px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+.resultado .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.resultado button{padding:8px 4px;font-size:15px}
+#toast{position:fixed;inset:auto 16px 92px;z-index:20;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--noite);color:#fff;border:2px solid #fff;border-radius:14px;padding:10px 16px;display:none;gap:12px;align-items:center;font-weight:600}
+#toast.on{display:flex;animation:sobe .25s}#toast button{background:var(--sol);border:0;color:var(--noite);min-height:40px}
+
+@media(min-width:860px){
+body{padding-bottom:40px}nav{position:sticky;inset:0 0 auto;display:flex;justify-content:center;gap:6px;padding:8px}nav a{font-size:16px;padding:10px 18px}
+h1{font-size:46px}.topo{grid-template-columns:1fr 170px}.topo svg{width:170px}.salina i{height:26px}
+.duas{grid-template-columns:1fr 1fr;gap:40px;align-items:start}.duas>section{display:grid;gap:14px}
+.proxima{grid-template-columns:1.6fr 1fr;padding:28px;column-gap:36px}.proxima .acoes{grid-area:1/2/span 4;align-content:center;display:grid}
+dialog{margin:auto 0 auto auto;width:560px}#toast{bottom:28px}}
+.duas>section{display:grid;gap:14px}
+@media(prefers-reduced-motion:reduce){*,::before,::after,dialog[open]{animation:none!important;transition:none!important}}
