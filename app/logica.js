@@ -21,7 +21,7 @@ export const STATUS = {
   reuniao: 'Reunião marcada', vendida: 'Vendidas', recusada: 'Recusadas',
 };
 export const CHANCE = { alta: 'Chance alta', media: 'Chance média', baixa: 'Chance baixa' };
-export const SITE = { nao: 'Não tem site', link: 'Só link na bio', verificar: 'Site não conferido' };
+export const SITE = { nao: 'Site não encontrado', link: 'Só link na bio', verificar: 'Site não conferido' };
 
 // melhor = horas em que o dono costuma ter folga para atender
 export const SEGMENTOS = {
