@@ -1,4 +1,5 @@
 import * as L from './logica.js';
+import { marca, selo, icone, loja, rua, festa, corDe, escuroDe, fundoDe } from './desenhos.js';
 import { conectar, gravar, dados, estado } from './dados.js';
 
 const $ = s => document.querySelector(s), tela = $('#tela'), folha = $('#folha'), toast = $('#toast');
@@ -14,17 +15,17 @@ const opcoes = (mapa, atual) => Object.entries(mapa).map(([k, v]) => `<option va
 const escolhas = (nome, itens, atual) => `<div class="escolhas">${itens.map(([v, t]) => `<label><input type="radio" name="${nome}" value="${h(v)}" ${v === atual ? 'checked' : ''} required>${h(t)}</label>`).join('')}</div>`;
 const EVENTO = { nao_atendeu: 'Não atendeu', retornar: 'Pediu para ligar depois', reuniao: 'Marcou reunião', vendeu: 'Vendeu', recusou: 'Recusou', bloquear: 'Pediu para não ligar', reabrir: 'Voltou para a lista' };
 
-let filtro = 'disponivel', busca = '', giro = 0, salinaAntes = null;
+$('nav').innerHTML = [['hoje', 'Hoje'], ['empresas', 'Empresas'], ['agenda', 'Agenda'], ['comissao', 'Comissão'], ['gestao', 'Gestão']].map(([k, t]) => `<a href="#${k}">${icone(k)}<span>${t}</span></a>`).join('');
+let filtro = 'disponivel', busca = '', feitasAntes = null;
 
 /* ---------- telas ---------- */
 const tag = e => e.bloqueada ? '<span class="tag nao">Não ligar</span>' : ['vendida', 'recusada', 'reuniao'].includes(e.status) ? '' : `<span class="tag ${h(e.chance)}">${h(L.CHANCE[e.chance])}</span>`;
 const sub = e => `${h(L.segmento(e).nome)}, ${h(e.cidade)}${e.exemplo ? ' (exemplo)' : ''}`;
 const detalhe = e => e.status === 'reuniao' ? 'Reunião ' + quando(e.reuniao) : e.status === 'vendida' ? `${L.reais(e.venda.montagem)} + ${L.reais(e.venda.mensal)} por mês` : e.status === 'recusada' ? e.motivo : e.retorno ? 'Ligar ' + quando(e.retorno) : '';
-const item = e => `<li><button class="item" data-abrir="${h(e.id)}"><b>${h(e.nome)}</b><span class="p fraca">${sub(e)}</span>${detalhe(e) ? `<span class="p">${h(detalhe(e))}</span>` : ''}${tag(e)}</button></li>`;
+const item = e => `<li><button class="item" data-abrir="${h(e.id)}">${loja(e)}<b>${h(e.nome)}</b><span class="p fraca">${sub(e)}</span>${detalhe(e) ? `<span class="p">${h(detalhe(e))}</span>` : ''}${tag(e)}</button></li>`;
 const linhasComissao = () => L.comissoes(lista(), dados.pagamentos, cfg());
-const dinheiro = (l, g = '') => `<dl class="dinheiro ${g}"><div><dt>Já recebeu</dt><dd>${L.reais(L.soma(l, 'paga'))}</dd></div><div><dt>Liberado</dt><dd>${L.reais(L.soma(l, 'liberada'))}</dd></div><div><dt>Aguardando</dt><dd>${L.reais(L.soma(l, 'aguardando'))}</dd></div></dl>`;
+const dinheiro = l => { const seu = L.soma(l, 'paga') + L.soma(l, 'liberada'); return `<div class="nota"><svg class="gui" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<path d="M-10 ${20 + i * 8}q40-${50 - i * 3} 80 0t80 0 80 0 80 0"/>`).join('')}</svg><div class="seu">${selo('#ff9a1f')}<p>Já é seu<b>${L.reais(seu)}</b></p></div><dl class="dinheiro"><div><dt>Já recebeu</dt><dd>${L.reais(L.soma(l, 'paga'))}</dd></div><div><dt>Liberado</dt><dd>${L.reais(L.soma(l, 'liberada'))}</dd></div><div><dt>Aguardando</dt><dd>${L.reais(L.soma(l, 'aguardando'))}</dd></div></dl></div>`; };
 
-const MOINHO = `<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M48 56h24l9 70H39z" fill="#fff"/><path d="M46 56q14-22 28 0z" fill="#ffc93c"/><path d="M54 126v-19q6-8 12 0v19z" fill="#0b4a6b"/><path d="M0 126h120" stroke="#fff" stroke-width="3"/><g id="pas">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a} 60 52)" d="M60 52V6l15 6z" fill="#fff" stroke="#0b4a6b" stroke-width="1.5"/>`).join('')}<circle cx="60" cy="52" r="5" fill="#ffc93c"/></g></svg>`;
 
 const vazia = () => `<div class="vazio"><h2>Nenhuma empresa ainda</h2><p>Traga a sua lista ou carregue exemplos para testar.</p><div class="linha"><button class="forte" data-folha="importar">Importar lista</button><button data-acao="exemplos">Carregar exemplos</button></div></div>`;
 
@@ -34,35 +35,35 @@ const TELAS = {
     const falta = Math.max(0, c.metaDia - n), reunioes = es.filter(x => x.status === 'reuniao' && x.reuniao.startsWith(t.slice(0, 10))).sort((a, b) => a.reuniao.localeCompare(b.reuniao));
     const l = linhasComissao(), promo = L.tabelaDoDia(t, c) === 'promo', dias = Math.round((new Date(c.promoAte + 'T00:00') - new Date(t.slice(0, 10) + 'T00:00')) / 864e5) + 1;
     const passos = e && L.roteiro(e, c, t);
-    return `<div class="lagoa"><div class="caixa"><div class="topo"><div><h1>${c.vendedora ? 'Oi, ' + h(c.vendedora) : 'Vamos ligar'}</h1><p>${falta ? `${n} de ${c.metaDia} ligações hoje` : `Meta batida: ${n} ligações hoje!`}</p></div>${MOINHO}</div>
-      <div class="salina" aria-hidden="true">${Array.from({ length: c.metaDia }, (_, i) => `<i class="${i < n ? 'sal' : ''} ${salinaAntes !== null && i < n && i >= salinaAntes ? 'novo' : ''}"></i>`).join('')}</div>
-      ${e ? `<section class="proxima" id="proxima"><div class="linha">${tag(e)}<span class="tag">${e.status === 'retornar' ? 'Pediu retorno ' + h(quando(e.retorno)) : L.bomHorario(e, t) ? 'Bom horário agora' : 'Próxima da fila'}</span></div>
+    const hora = +t.slice(11, 13), hd = hora < 12 ? 'manha' : hora < 18 ? 'tarde' : 'noite', oi = { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite' }[hd];
+    return `<header class="ceu ${hd}"><div class="dentro"><div class="logo">${hd === 'manha' ? marca() : marca('#fff', '#2b3bff')}Ponto Bom Digital</div><h1>${oi}${c.vendedora ? ', ' + h(c.vendedora) : '!'}</h1><p>${falta ? (n ? `${n} de ${c.metaDia} ligações. Cada uma acende uma janela.` : `Cada ligação acende uma janela. Hoje são ${c.metaDia}.`) : `Rua toda acesa! ${n} ligações hoje.`}</p></div>${rua(n, c.metaDia, feitasAntes, hd === 'noite')}</header>
+      <div class="caixa sobe">${e ? `<section class="proxima" id="proxima" style="--cor:${fundoDe(e)}"><div class="vitrine">${loja(e)}</div><div class="linha">${tag(e)}<span class="tag">${e.status === 'retornar' ? 'Pediu retorno ' + h(quando(e.retorno)) : L.bomHorario(e, t) ? 'Bom horário agora' : 'Próxima da fila'}</span></div>
         <div><h2>${h(e.nome)}</h2><p class="fraca">${sub(e)}</p></div><p class="gancho">${h(passos[1].texto)}</p>
-        <div class="acoes"><button class="forte" data-abrir="${h(e.id)}">Ver roteiro e ligar</button></div></section>`
-      : es.length ? `<section class="proxima"><h2>Fila em dia</h2><p>Ninguém para ligar agora. Quem pediu retorno aparece aqui na hora certa.</p></section>` : ''}</div></div>
-      <div class="caixa">${es.length ? '' : vazia()}<p>${promo ? `Preço de hoje: <b>${L.reais(497)} + ${L.reais(147)} por mês</b>. ${dias > 1 ? `Sobe em ${dias} dias.` : 'Hoje é o último dia.'}` : `Preço de hoje: <b>${L.reais(797)} + ${L.reais(187)} por mês</b>.`}</p></div>
+        <div class="acoes"><button class="forte" data-abrir="${h(e.id)}">${icone('fone')}Ver roteiro e ligar</button></div></section>`
+      : es.length ? `<section class="proxima"><h2>Fila em dia</h2><p>Ninguém para ligar agora. Quem pediu retorno aparece aqui na hora certa.</p></section>` : vazia()}
+      <section class="preco"><p>Preço de hoje<b>${L.reais(promo ? 497 : 797)}</b><span>+ ${L.reais(promo ? 147 : 187)} por mês</span></p>${promo ? `<p class="conta"><b>${dias}</b>${dias > 1 ? 'dias para subir' : 'último dia'}</p>` : ''}</section></div>
       <div class="caixa duas"><section><h2>Reuniões de hoje</h2>${reunioes.length ? `<ul class="lista">${reunioes.map(item).join('')}</ul>` : '<p class="fraca">Nenhuma reunião hoje.</p>'}</section><section><h2>Sua comissão</h2>${dinheiro(l)}</section></div>`;
   },
   empresas() {
-    return `<div class="caixa"><div class="linha entre"><h1>Empresas</h1><button data-folha="empresa">Adicionar</button></div>
-      <label for="busca">Buscar<input id="busca" type="search" placeholder="Nome, cidade ou tipo" value="${h(busca)}"></label><div id="resultados">${resultados()}</div></div>`;
+    return `<div class="caixa cabeca e"><div class="linha entre"><h1>Empresas</h1><button data-folha="empresa">Adicionar</button></div>
+      <label for="busca">Buscar<input id="busca" type="search" placeholder="Nome, cidade ou tipo" value="${h(busca)}"></label></div><div class="caixa" id="resultados">${resultados()}</div>`;
   },
   agenda() {
     const es = lista().filter(e => !e.bloqueada), t = agora(), l = es.flatMap(e => e.status === 'reuniao' ? [{ e, em: e.reuniao }] : e.status === 'retornar' && e.retorno ? [{ e, em: e.retorno }] : []).sort((a, b) => a.em.localeCompare(b.em));
     const dias = [...new Set(l.map(x => x.em.slice(0, 10)))], c = cfg();
-    return `<div class="caixa"><h1>Agenda</h1><p class="fraca">Reuniões do Italo e retornos combinados. Horário de reunião: ${h(c.horaIni)} às ${h(c.horaFim)}.</p></div><div class="caixa">${dias.map(d => `<section><h2>${h(quando(d + 'T00:00').replace(/ às.*/, ''))}${d < t.slice(0, 10) ? ' (sem resultado)' : ''}</h2><ul class="lista">${l.filter(x => x.em.startsWith(d)).map(x => item(x.e)).join('')}</ul></section>`).join('') || '<div class="vazio"><h2>Agenda livre</h2><p>As reuniões aparecem aqui quando você marca no fim da ligação.</p></div>'}</div>`;
+    return `<div class="caixa cabeca a"><h1>Agenda</h1><p class="fraca">Reuniões do Italo e retornos combinados. Horário de reunião: ${h(c.horaIni)} às ${h(c.horaFim)}.</p></div><div class="caixa">${dias.map(d => `<section><h2>${h(quando(d + 'T00:00').replace(/ às.*/, ''))}${d < t.slice(0, 10) ? ' (sem resultado)' : ''}</h2><ul class="lista">${l.filter(x => x.em.startsWith(d)).map(x => item(x.e)).join('')}</ul></section>`).join('') || '<div class="vazio"><h2>Agenda livre</h2><p>As reuniões aparecem aqui quando você marca no fim da ligação.</p></div>'}</div>`;
   },
   comissao() {
     const l = linhasComissao(), c = cfg(), nome = { aguardando: 'Cliente ainda não pagou', liberada: 'Liberada', paga: 'Recebida' };
-    return `<div class="caixa"><h1>Comissão</h1><p>${L.reais(c.comissao)} por site vendido, liberados quando o cliente paga.</p>${dinheiro(l, 'g')}</div>
-      <div class="caixa"><h2>Venda por venda</h2>${l.length ? `<ul class="lista">${l.map(x => `<li><button class="item" data-abrir="${h(x.id)}"><b>${h(x.nome)}</b><span class="p fraca">${h(x.desc)}, ${L.dataCurta(x.data)}</span><span class="p">${nome[x.situacao]}</span><b style="grid-area:1/2/3;align-self:center">${L.reais(x.valor)}</b></button></li>`).join('')}</ul>` : '<p class="fraca">A primeira venda aparece aqui.</p>'}</div>`;
+    return `<div class="caixa cabeca c"><h1>Comissão</h1><p>${L.reais(c.comissao)} por site vendido, liberados quando o cliente paga.</p></div><div class="caixa">${dinheiro(l)}</div>
+      <div class="caixa"><h2>Venda por venda</h2>${l.length ? `<ul class="lista">${l.map(x => `<li><button class="item" data-abrir="${h(x.id)}">${loja(empresa(x.id))}<b>${h(x.nome)}</b><span class="p fraca">${h(x.desc)}, ${L.dataCurta(x.data)}</span><span class="p linha">${x.situacao === 'paga' ? selo() : ''}${nome[x.situacao]}</span><b class="valor">${L.reais(x.valor)}</b></button></li>`).join('')}</ul>` : '<p class="fraca">A primeira venda aparece aqui.</p>'}</div>`;
   },
   gestao() {
     const es = lista(), c = cfg(), mes = agora().slice(0, 7), ev = L.eventos(es, mes), n = t => ev.filter(x => x.tipo === t).length;
     const lig = ev.filter(x => x.tipo !== 'reabrir' && x.tipo !== 'vendeu').length, funil = [['Ligações', lig], ['Reuniões marcadas', n('reuniao')], ['Vendas', n('vendeu')], ['Recusas', n('recusou') + n('bloquear')]], max = Math.max(1, ...funil.map(x => x[1]));
     const vend = es.filter(e => e.status === 'vendida'), pg = id => dados.pagamentos[id] || {}, mensal = vend.filter(e => pg(e.id).clientePagou).reduce((t, e) => t + e.venda.mensal, 0);
     const esperando = vend.filter(e => !pg(e.id).clientePagou), aPagar = linhasComissao().filter(x => x.situacao === 'liberada');
-    return `<div class="caixa"><h1>Gestão</h1><p class="fraca">Parte do Italo. Nesta versão não há senha, então quem abre o painel vê tudo.</p></div>
+    return `<div class="caixa cabeca g"><h1>Gestão</h1><p class="fraca">Parte do Italo. Nesta versão não há senha, então quem abre o painel vê tudo.</p></div>
       <div class="caixa duas"><section><h2>Clientes para confirmar pagamento</h2>${esperando.length ? `<ul class="lista">${esperando.map(e => `<li class="linha entre" style="padding:12px 0"><span><b>${h(e.nome)}</b><br><span class="p">${L.reais(e.venda.montagem)}, ${h(e.venda.forma)}${e.venda.desconto ? `. <span class="alerta">Desconto de ${h(e.venda.desconto)}%, confira</span>` : ''}</span></span><button data-acao="clientePagou" data-id="${h(e.id)}">Cliente pagou</button></li>`).join('')}</ul>` : '<p class="fraca">Nenhum pagamento pendente.</p>'}</section>
       <section><h2>Comissão para pagar</h2>${aPagar.length ? `<p><b>${L.reais(aPagar.reduce((t, x) => t + x.valor, 0))}</b> no total</p><ul class="lista">${aPagar.map(x => `<li class="linha entre" style="padding:12px 0"><span><b>${h(x.nome)}</b><br><span class="p">${h(x.desc)}, ${L.reais(x.valor)}</span></span><button data-acao="comissaoPaga" data-id="${h(x.id)}" data-extra="${x.extra}">Já paguei</button></li>`).join('')}</ul>` : '<p class="fraca">Nenhuma comissão para pagar.</p>'}</section></div>
       <div class="caixa duas"><section><h2>Resultado deste mês</h2>${funil.map(([t, v]) => `<div class="barra"><span>${t}</span><i style="width:${v / max * 100}%"></i><b>${v}</b></div>`).join('')}<p>Mensalidades ativas: <b>${L.reais(mensal)} por mês</b></p></section>
@@ -85,12 +86,7 @@ function desenhar() {
   if (!estado.pronto) { tela.innerHTML = '<div class="caixa"><p>Carregando…</p></div>'; return; }
   if (a === 'empresas' && document.activeElement?.id === 'busca') { $('#resultados').innerHTML = resultados(); return; }
   tela.innerHTML = TELAS[a]();
-  if (a === 'hoje') {
-    const n = L.ligacoesDoDia(lista(), agora()), pas = $('#pas');
-    pas.style.transform = `rotate(${giro}deg)`; pas.getBoundingClientRect();
-    if (salinaAntes === null || n !== salinaAntes) giro += salinaAntes === null ? 135 : 405;
-    pas.style.transform = `rotate(${giro}deg)`; salinaAntes = n;
-  }
+  if (a === 'hoje') feitasAntes = L.ligacoesDoDia(lista(), agora());
 }
 
 /* ---------- folha (ficha e formulários) ---------- */
@@ -100,16 +96,16 @@ const FOLHAS = {
   ficha({ id }) {
     const e = empresa(id); if (!e) return `${cab('Empresa apagada')}`;
     const c = cfg(), p = dados.pagamentos[id] || {}, tel = e.telefone, s = L.segmento(e), vendida = e.status === 'vendida';
-    const contatos = e.bloqueada ? '<p class="alerta">Esta empresa pediu para não receber contato.</p>' : `<div class="dupla">${tel ? `<a class="bt forte" href="tel:+55${h(tel)}">Ligar ${h(fone(tel))}</a><a class="bt" target="_blank" rel="noopener" href="https://wa.me/55${h(tel)}">Abrir WhatsApp</a>` : '<p class="alerta">Sem telefone.</p>'}</div><div class="linha">${tel ? '<button class="nua" data-copiar="fone">Copiar número</button>' : ''}<button class="nua" data-copiar="${e.status === 'reuniao' ? 'reuniao' : 'whats'}">Copiar mensagem${e.status === 'reuniao' ? ' de confirmação' : ''}</button>${e.instagram ? `<a class="bt nua" target="_blank" rel="noopener" href="https://www.instagram.com/${encodeURIComponent(e.instagram)}/">Ver Instagram</a>` : ''}</div>`;
+    const contatos = e.bloqueada ? '<p class="alerta">Esta empresa pediu para não receber contato.</p>' : `<div class="dupla">${tel ? `<a class="bt forte" href="tel:+55${h(tel)}">${icone('fone')}Ligar ${h(fone(tel))}</a><a class="bt" target="_blank" rel="noopener" href="https://wa.me/55${h(tel)}">${icone('balao')}Abrir WhatsApp</a>` : '<p class="alerta">Sem telefone.</p>'}</div><div class="linha">${tel ? '<button class="nua" data-copiar="fone">Copiar número</button>' : ''}<button class="nua" data-copiar="${e.status === 'reuniao' ? 'reuniao' : 'whats'}">Copiar mensagem${e.status === 'reuniao' ? ' de confirmação' : ''}</button>${e.instagram ? `<a class="bt nua" target="_blank" rel="noopener" href="https://www.instagram.com/${encodeURIComponent(e.instagram)}/">Ver Instagram</a>` : ''}</div>`;
     const venda = vendida ? `<section><h2>Venda</h2><p><b>${L.reais(e.venda.montagem)}</b> de montagem e <b>${L.reais(e.venda.mensal)}</b> por mês. ${h(e.venda.forma)}${e.venda.desconto ? `, com ${h(e.venda.desconto)}% de desconto` : ''}.</p><p class="fraca">${p.clientePagou ? 'Cliente pagou em ' + L.dataCurta(p.clientePagou) : 'Aguardando o pagamento do cliente'}. Este preço continua valendo para o cliente.</p></section>
       <section><h2>Como vender mais para este cliente</h2><p>Espere o site ficar pronto e o cliente elogiar. Aí pergunte: "O que ajudaria mais vocês agora?" Depois sugira uma coisa só:</p><ul class="lista">${s.extras.map(x => `<li style="padding:12px 0"><b>${h(x)}</b></li>`).join('')}</ul><p class="fraca">Combine o valor com o Italo antes de oferecer.</p>${p.clientePagou ? `<button data-folha="extra" data-id="${h(id)}">Registrar extra pago</button>` : ''}</section>` : '';
     const falas = L.roteiro(e, c, agora());
     const script = vendida || e.bloqueada ? '' : `<section><div class="linha entre"><h2>O que falar</h2><button data-folha="editarRoteiro" data-id="${h(id)}">Editar</button></div><div class="falas">${falas.map(f => `<div class="${f.id}"><h3>${h(f.titulo)}${f.editado ? ' (editado)' : ''}</h3><p>${h(f.texto)}</p></div>`).join('')}</div></section>
       <section><h2>Se a pessoa disser…</h2><div>${L.OBJECOES.map(([q, r]) => `<details name="obj"><summary>${h(q)}</summary><p>${h(r)}</p></details>`).join('')}</div></section>`;
-    return `${cab(e.nome, sub(e))}<div class="corpo"><section>${contatos}<div class="linha">${tag(e)}<span class="tag">${h(L.SITE[e.site])}</span>${!e.bloqueada && !vendida ? `<span class="tag">Melhor hora: ${s.melhor.map(([a, b]) => `${a}h às ${b}h`).join(' ou ')}</span>` : ''}</div>${detalhe(e) && !vendida ? `<p><b>${h(detalhe(e))}</b></p>` : ''}${e.contato ? `<p>Falar com ${h(e.contato)}</p>` : ''}${e.notas ? `<p style="white-space:pre-wrap">${h(e.notas)}</p>` : ''}</section>${venda}${script}
+    return `<div class="frente" style="--cor:${corDe(e)};--esc:${escuroDe(e)}">${cab(e.nome, sub(e))}${loja(e)}</div><div class="corpo"><section>${contatos}<div class="linha">${tag(e)}<span class="tag">${h(L.SITE[e.site])}</span>${!e.bloqueada && !vendida ? `<span class="tag">Melhor hora: ${s.melhor.map(([a, b]) => `${a}h às ${b}h`).join(' ou ')}</span>` : ''}</div>${detalhe(e) && !vendida ? `<p><b>${h(detalhe(e))}</b></p>` : ''}${e.contato ? `<p>Falar com ${h(e.contato)}</p>` : ''}${e.notas ? `<p style="white-space:pre-wrap">${h(e.notas)}</p>` : ''}</section>${venda}${script}
       <section><h2>Histórico</h2>${e.hist?.length ? `<ul class="lista">${[...e.hist].reverse().map(x => `<li style="padding:10px 0"><b>${h(EVENTO[x.tipo] || x.tipo)}</b> <span class="fraca">${L.dataCurta(x.t)} às ${h(x.t.slice(11, 16))}</span>${x.nota ? `<br>${h(x.nota)}` : ''}</li>`).join('')}</ul>` : '<p class="fraca">Nenhum contato ainda.</p>'}</section>
       <div class="linha"><button data-folha="empresa" data-id="${h(id)}">Editar dados</button>${e.status === 'recusada' && !e.bloqueada ? `<button data-res="reabrir">Voltar para disponíveis</button>` : ''}</div></div>
-      ${vendida || e.bloqueada || e.status === 'recusada' ? '' : `<div class="resultado"><b>${e.status === 'reuniao' ? 'Como foi a reunião?' : 'Como foi a ligação?'}</b><div class="g">${e.status === 'reuniao' ? '' : '<button data-res="nao_atendeu">Não atendeu</button>'}<button data-res="retornar">Ligar depois</button><button data-res="reuniao" class="${e.status === 'reuniao' ? '' : 'forte'}">${e.status === 'reuniao' ? 'Remarcar' : 'Reunião'}</button><button data-res="vendeu" class="${e.status === 'reuniao' ? 'forte' : ''}">Vendeu</button><button data-res="recusou">Recusou</button><button data-res="bloquear" class="perigo">Não ligar mais</button></div></div>`}`;
+      ${vendida || e.bloqueada || e.status === 'recusada' ? '' : `<div class="resultado"><b>${e.status === 'reuniao' ? 'Como foi a reunião?' : 'Como foi a ligação?'}</b><div class="g">${e.status === 'reuniao' ? '' : `<button data-res="nao_atendeu">${icone('nao_atendeu')}Não atendeu</button>`}<button data-res="retornar">${icone('retornar')}Ligar depois</button><button data-res="reuniao" class="${e.status === 'reuniao' ? '' : 'forte'}">${icone('reuniao')}${e.status === 'reuniao' ? 'Remarcar' : 'Reunião'}</button><button data-res="vendeu" class="${e.status === 'reuniao' ? 'forte' : ''}">${icone('vendeu')}Vendeu</button><button data-res="recusou">${icone('recusou')}Recusou</button><button data-res="bloquear" class="perigo">${icone('bloquear')}Não ligar mais</button></div></div>`}`;
   },
   resultado({ id, tipo }) {
     const e = empresa(id), t = agora(), c = cfg(), am = L.proximaTentativa(t.slice(0, 11) + '13:00', 1), nota = '<label for="nota">Anotação (opcional)<input id="nota" name="nota" autocomplete="off"></label>', hora = (r, v) => `<label for="quando">${r}<input id="quando" name="quando" type="datetime-local" min="${t}" value="${v}" required></label><p class="alerta" id="choque"></p>`;
@@ -175,7 +171,17 @@ async function resultado(id, tipo, d = {}) {
   const cartao = $('#proxima');
   atual = null; folha.close();
   if (cartao && !matchMedia('(prefers-reduced-motion:reduce)').matches) await cartao.animate([{}, { transform: 'translateX(110%) rotate(5deg)', opacity: 0 }], { duration: 260, easing: 'ease-in' }).finished;
-  if (await salvar('empresas', id, novo, texto, () => salvar('empresas', id, semId(e), 'Desfeito')) && cartao) $('#proxima')?.animate([{ transform: 'translateY(24px)', opacity: 0 }, {}], { duration: 320, easing: 'ease-out' });
+  const salvou = await salvar('empresas', id, novo, texto, () => salvar('empresas', id, semId(e), 'Desfeito'));
+  if (salvou && tipo === 'vendeu') comemorar({ ...novo, id });
+  if (salvou && cartao) $('#proxima')?.animate([{ transform: 'translateY(24px)', opacity: 0 }, {}], { duration: 320, easing: 'ease-out' });
+}
+function comemorar(e) {
+  const f = document.createElement('div'); f.id = 'festa'; f.style.setProperty('--cor', fundoDe(e));
+  f.innerHTML = `<div>${loja(e)}<h2>Vendeu!</h2><p>${h(e.nome)} vai ganhar um ponto bom na internet.</p><p class="mais">+ ${L.reais(cfg().comissao)}</p><p>Libera quando o cliente pagar.</p><button class="forte">Continuar</button></div>`;
+  const fim = () => { f.remove(); tela.focus({ preventScroll: true }); };
+  f.querySelector('button').onclick = fim; f.onkeydown = ev => ev.key === 'Escape' && fim();
+  document.body.append(f); f.querySelector('button').focus();
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) festa(f);
 }
 function copiar(texto) { navigator.clipboard.writeText(texto).then(() => avisar('Copiado'), () => avisar('Não deu para copiar neste aparelho')); }
 

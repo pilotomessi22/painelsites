@@ -83,7 +83,7 @@ export function roteiro(e, cfg, agora) {
   const entrada = e.elogio ? `Vi o Instagram de vocês e gostei muito ${e.elogio}.` : `Achei vocês pesquisando ${s.busca} em ${e.cidade}.`;
   const falta = e.site === 'nao' ? ' Só que procurei o site e não achei.' : e.site === 'link' ? ' Só que na bio só tem um link simples, ainda não tem um site de vocês.' : '';
   const passos = [
-    ['abertura', 'Comece assim', `Oi, tudo bem? Aqui é a ${v}. Eu trabalho com o Italo, de Araruama, que cria sites profissionais. É com o dono que eu falo?`],
+    ['abertura', 'Comece assim', `Oi, tudo bem? Aqui é a ${v}, da Ponto Bom Digital. Eu trabalho com o Italo, de Araruama, que cria sites profissionais. É com o dono que eu falo?`],
     ['gancho', 'O gancho', `${entrada}${falta} ${e.dor || s.gancho}`],
     ['pergunta', 'Pergunte e escute', s.pergunta],
     ['convite', 'Faça o convite', 'O Italo pode te mostrar como ficaria o site de vocês. São 10 minutinhos, sem compromisso. Fica melhor amanhã de manhã ou de tarde?'],
@@ -102,9 +102,9 @@ export function roteiro(e, cfg, agora) {
 export function mensagemWhats(e, cfg) {
   const v = cfg.vendedora || '[seu nome]';
   const porque = e.elogio ? `Vi o Instagram de vocês e gostei muito ${e.elogio}.` : `Achei vocês pesquisando ${segmento(e).busca} em ${e.cidade}.`;
-  return `Oi, tudo bem? Aqui é a ${v}. Trabalho com o Italo, de Araruama, que cria sites profissionais.\n\n${porque} ${e.dor || segmento(e).gancho}\n\nQuer ver uma demonstração de como ficaria o site de vocês, sem compromisso?`;
+  return `Oi, tudo bem? Aqui é a ${v}, da Ponto Bom Digital. Trabalho com o Italo, de Araruama, que cria sites profissionais.\n\n${porque} ${e.dor || segmento(e).gancho}\n\nQuer ver uma demonstração de como ficaria o site de vocês, sem compromisso?`;
 }
-export const mensagemReuniao = (e, cfg) => `Oi! Aqui é a ${cfg.vendedora || '[seu nome]'}. Confirmando a conversa com o Italo sobre o site: dia ${dataCurta(e.reuniao)}, às ${e.reuniao.slice(11)}. Qualquer mudança, me avisa por aqui. Até lá!`;
+export const mensagemReuniao = (e, cfg) => `Oi! Aqui é a ${cfg.vendedora || '[seu nome]'}, da Ponto Bom Digital. Confirmando a conversa com o Italo sobre o site: dia ${dataCurta(e.reuniao)}, às ${e.reuniao.slice(11)}. Qualquer mudança, me avisa por aqui. Até lá!`;
 
 const emDias = (agora, dias, hora) => {
   const d = new Date(agora); d.setDate(d.getDate() + dias);

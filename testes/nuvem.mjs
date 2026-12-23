@@ -16,5 +16,5 @@ await p.getByRole('button', { name: 'Ver roteiro e ligar' }).click(); await p.ge
 assert.equal(await p.evaluate(() => Object.values(mem.empresas).filter(e => e.status === 'nao_respondeu' && !('id' in e)).length), 1);
 await p.evaluate(() => { window.falhar = true; });
 await p.getByRole('button', { name: 'Ver roteiro e ligar' }).click(); await p.getByRole('button', { name: 'Não atendeu' }).click(); await p.getByText('Não salvou. Tente de novo.').waitFor();
-assert.equal(await p.locator('.salina .sal').count(), 1);
+assert.equal(await p.locator('.rua .acesa').count(), 1);
 await b.close(); assert.deepEqual(erros, []); console.log('Nuvem ok');
