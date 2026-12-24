@@ -114,7 +114,7 @@ main .caixa:not(.cabeca)>*,.lista>li,.falas>div{animation:chega .5s cubic-bezier
 .lista>li{content-visibility:auto;contain-intrinsic-size:auto 92px}
 
 .fora,.fora *,.fora ::before,.fora ::after,.coberto main *,.coberto main ::before,.coberto main ::after{animation-play-state:paused!important}
-.leve :is(.item .loja,.brilho,.gui,.raios,.passa>div,.flutua,.conta b),.leve .proxima .forte::after{animation:none!important}.leve .brilho,.leve .proxima .forte::after{display:none}
+.leve :is(.item .loja,.brilho,.gui,.raios,.passa>div,.flutua,.conta b,.cena-atendente),.leve .proxima .forte::after{animation:none!important}.leve .brilho,.leve .proxima .forte::after{display:none}
 .sem-motion :is(*,::before,::after),.sem-motion dialog[open]{animation:none!important;transition:none!important}.sem-motion :is(.brilho,.cadente),.sem-motion .forte::after{display:none!important}
 @media(min-width:860px){
 body{padding-bottom:116px}nav{width:560px;margin:auto}h1{font-size:46px}h2{font-size:22px}
@@ -128,3 +128,13 @@ dialog{margin:auto 0 auto auto;width:560px}}
 @media(max-width:859px) and (max-height:780px){.proxima:has(.vitrine){grid-template-columns:92px 1fr;gap:8px 14px;padding-top:16px}.proxima>*{grid-column:1/-1}.proxima .vitrine{grid-area:1/1/3/2;margin:-16px 0 0 -20px;height:auto;min-height:112px;border-radius:0 0 20px}.proxima .vitrine .loja{height:auto;width:88px}.proxima .linha,.proxima .linha+div{grid-column:2}.proxima h2{font-size:20px}.proxima .linha{gap:5px}.proxima .tag{padding:3px 9px}}
 /* posição de descanso de quem se mexe, para quando a animação está desligada */
 .voa{transform:translateX(calc(8% + var(--n)*24%))}.vai{transform:translateX(16%)}.vem{transform:translateX(62%)}
+
+/* ---------- Ilustrações */
+img{display:block;max-width:100%;height:auto}
+.cena-pedido{border-radius:4px 20px 20px;grid-column:2;margin-top:6px}
+.proxima .cena-meta{border-radius:18px}
+.vazio .cena-atendente{width:210px;justify-self:center}
+.dica{background:#ffe3ee;border-radius:26px;padding:18px 18px 0;display:grid;grid-template-columns:1fr;gap:2px;overflow:hidden}.dica>div{display:grid;gap:7px;order:-1}.dica .cena-atendente{width:200px;justify-self:center}.dica .p{font-weight:800;color:#a3134f}
+.cena-atendente{transform-origin:50% 100%;animation:acena 4.5s ease-in-out var(--t) infinite}@keyframes acena{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+#festa>div{max-height:calc(100dvh - 32px);overflow:auto}#festa img{animation:pulo .8s .15s backwards}#festa .cena-venda{width:min(250px,34dvh);margin-top:-8px}#festa .cena-meta{border-radius:20px;margin:-10px -8px 6px;width:calc(100% + 16px);max-width:none}
+@media(min-width:860px){.dica{grid-template-columns:240px 1fr;gap:28px;align-items:end;padding:20px 28px 0}.dica>div{order:0;align-self:center;padding-bottom:20px}.dica .cena-atendente{width:240px}.proxima:has(.cena-meta){padding:26px}.proxima .cena-meta{max-width:560px}}

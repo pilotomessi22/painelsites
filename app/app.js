@@ -23,7 +23,7 @@ const titulo = (t, n = 1) => `<h${n} aria-label="${h(t)}">${letras(t)}</h${n}>`;
 const compassar = (el, desde) => { el.style.setProperty('--t', `${-seg()}s`); el.style.setProperty('--e', `${desde - seg()}s`); };
 // fora da vista, a animação dorme
 const olho = new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle('fora', !x.isIntersecting)));
-const vigiar = () => { olho.disconnect(); tela.querySelectorAll('.cena,.vitrine,.nota,.cabeca,.preco,.lista>li').forEach(x => olho.observe(x)); };
+const vigiar = () => { olho.disconnect(); tela.querySelectorAll('.cena,.dica,.vitrine,.nota,.cabeca,.preco,.lista>li').forEach(x => olho.observe(x)); };
 let digitado = '', digitaEm = 0, quadro = 0;
 // o texto inteiro já ocupa o lugar dele; só a cor aparece letra por letra
 function digitar() {
@@ -57,7 +57,11 @@ const linhasComissao = () => L.comissoes(lista(), dados.pagamentos, cfg());
 const dinheiro = l => { const seu = L.soma(l, 'paga') + L.soma(l, 'liberada'); return `<div class="nota"><svg class="gui" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<path d="M-10 ${20 + i * 8}q40-${50 - i * 3} 80 0t80 0 80 0 80 0"/>`).join('')}</svg><div class="seu">${selo('#ff9a1f')}<p>Já é seu<b><span class="sr">${L.reais(seu)}</span>${letras(L.reais(seu))}</b></p></div><dl class="dinheiro"><div><dt>Já recebeu</dt><dd>${L.reais(L.soma(l, 'paga'))}</dd></div><div><dt>Liberado</dt><dd>${L.reais(L.soma(l, 'liberada'))}</dd></div><div><dt>Aguardando</dt><dd>${L.reais(L.soma(l, 'aguardando'))}</dd></div></dl></div>`; };
 
 
-const vazia = () => `<div class="vazio"><h2>Nenhuma empresa ainda</h2><p>Traga a sua lista ou carregue exemplos para testar.</p><div class="linha"><button class="forte" data-folha="importar">Importar lista</button><button data-acao="exemplos">Carregar exemplos</button></div></div>`;
+const cena = (n, w, hh, alt = '') => `<img class="cena-${n}" src="img/${n}.webp" width="${w}" height="${hh}" alt="${alt}" loading="lazy" decoding="async">`;
+const atendente = () => cena('atendente', 480, 459);
+// uma resposta pronta por dia, na ordem do roteiro
+const dica = t => { const [o, resp] = L.OBJECOES[Math.floor(Date.parse(t.slice(0, 10)) / 864e5) % L.OBJECOES.length]; return `<section class="dica">${atendente()}<div><p class="p">Dica de hoje</p><h2>Se falarem “${h(o)}”</h2><p>${h(resp)}</p></div></section>`; };
+const vazia = () => `<div class="vazio">${atendente()}<h2>Nenhuma empresa ainda</h2><p>Traga a sua lista ou carregue exemplos para testar.</p><div class="linha"><button class="forte" data-folha="importar">Importar lista</button><button data-acao="exemplos">Carregar exemplos</button></div></div>`;
 
 const TELAS = {
   hoje() {
@@ -70,8 +74,8 @@ const TELAS = {
       <div class="caixa sobe">${e ? `<section class="proxima" id="proxima" style="--cor:${fundoDe(e)}"><div class="vitrine"><i class="raios"></i>${loja(e)}${[0, 1, 2, 3].map(n => `<i class="brilho" style="--n:${n}"></i>`).join('')}</div><div class="linha">${tag(e)}<span class="tag">${e.status === 'retornar' ? 'Pediu retorno ' + h(quando(e.retorno)) : L.bomHorario(e, t) ? 'Bom horário agora' : 'Próxima da fila'}</span></div>
         <div>${titulo(e.nome, 2)}<p class="fraca">${sub(e)}</p></div><p class="gancho">${h(passos[1].texto)}</p>
         <div class="acoes"><button class="forte" data-abrir="${h(e.id)}">${icone('fone')}Ver roteiro e ligar</button></div></section>`
-      : es.length ? `<section class="proxima"><h2>Fila em dia</h2><p>Ninguém para ligar agora. Quem pediu retorno aparece aqui na hora certa.</p></section>` : vazia()}
-      <section class="preco"><p>Preço de hoje<b>${L.reais(promo ? 497 : 797)}</b><span>+ ${L.reais(promo ? 147 : 187)} por mês</span></p>${promo ? `<p class="conta"><b>${dias}</b>${dias > 1 ? 'dias para subir' : 'último dia'}</p>` : ''}</section></div>
+      : es.length ? `<section class="proxima">${cena('meta', 900, 506)}<h2>Fila em dia</h2><p>Ninguém para ligar agora. Quem pediu retorno aparece aqui na hora certa.</p></section>` : vazia()}
+      <section class="preco"><p>Preço de hoje<b>${L.reais(promo ? 497 : 797)}</b><span>+ ${L.reais(promo ? 147 : 187)} por mês</span></p>${promo ? `<p class="conta"><b>${dias}</b>${dias > 1 ? 'dias para subir' : 'último dia'}</p>` : ''}</section>${es.length ? dica(t) : ''}</div>
       <div class="caixa duas"><section><h2>Reuniões de hoje</h2>${reunioes.length ? `<ul class="lista">${reunioes.map(item).join('')}</ul>` : '<p class="fraca">Nenhuma reunião hoje.</p>'}</section><section><h2>Sua comissão</h2>${dinheiro(l)}</section></div>`;
   },
   empresas() {
@@ -81,7 +85,7 @@ const TELAS = {
   agenda() {
     const es = lista().filter(e => !e.bloqueada), t = agora(), l = es.flatMap(e => e.status === 'reuniao' ? [{ e, em: e.reuniao }] : e.status === 'retornar' && e.retorno ? [{ e, em: e.retorno }] : []).sort((a, b) => a.em.localeCompare(b.em));
     const dias = [...new Set(l.map(x => x.em.slice(0, 10)))], c = cfg();
-    return `<div class="caixa cabeca a"><div class="flutua">${icone('agenda')}</div>${titulo('Agenda')}<p class="fraca">Reuniões do Italo e retornos combinados. Horário de reunião: ${h(c.horaIni)} às ${h(c.horaFim)}.</p></div><div class="caixa">${dias.map(d => `<section><h2>${h(quando(d + 'T00:00').replace(/ às.*/, ''))}${d < t.slice(0, 10) ? ' (sem resultado)' : ''}</h2><ul class="lista">${l.filter(x => x.em.startsWith(d)).map(x => item(x.e)).join('')}</ul></section>`).join('') || '<div class="vazio"><h2>Agenda livre</h2><p>As reuniões aparecem aqui quando você marca no fim da ligação.</p></div>'}</div>`;
+    return `<div class="caixa cabeca a"><div class="flutua">${icone('agenda')}</div>${titulo('Agenda')}<p class="fraca">Reuniões do Italo e retornos combinados. Horário de reunião: ${h(c.horaIni)} às ${h(c.horaFim)}.</p></div><div class="caixa">${dias.map(d => `<section><h2>${h(quando(d + 'T00:00').replace(/ às.*/, ''))}${d < t.slice(0, 10) ? ' (sem resultado)' : ''}</h2><ul class="lista">${l.filter(x => x.em.startsWith(d)).map(x => item(x.e)).join('')}</ul></section>`).join('') || `<div class="vazio">${atendente()}<h2>Agenda livre</h2><p>As reuniões aparecem aqui quando você marca no fim da ligação.</p></div>`}</div>`;
   },
   comissao() {
     const l = linhasComissao(), c = cfg(), nome = { aguardando: 'Cliente ainda não pagou', liberada: 'Liberada', paga: 'Recebida' };
@@ -134,7 +138,7 @@ const FOLHAS = {
     const venda = vendida ? `<section><h2>Venda</h2><p><b>${L.reais(e.venda.montagem)}</b> de montagem e <b>${L.reais(e.venda.mensal)}</b> por mês. ${h(e.venda.forma)}${e.venda.desconto ? `, com ${h(e.venda.desconto)}% de desconto` : ''}.</p><p class="fraca">${p.clientePagou ? 'Cliente pagou em ' + L.dataCurta(p.clientePagou) : 'Aguardando o pagamento do cliente'}. Este preço continua valendo para o cliente.</p></section>
       <section><h2>Como vender mais para este cliente</h2><p>Espere o site ficar pronto e o cliente elogiar. Aí pergunte: "O que ajudaria mais vocês agora?" Depois sugira uma coisa só:</p><ul class="lista">${s.extras.map(x => `<li style="padding:12px 0"><b>${h(x)}</b></li>`).join('')}</ul><p class="fraca">Combine o valor com o Italo antes de oferecer.</p>${p.clientePagou ? `<button data-folha="extra" data-id="${h(id)}">Registrar extra pago</button>` : ''}</section>` : '';
     const falas = L.roteiro(e, c, agora());
-    const script = vendida || e.bloqueada ? '' : `<section><div class="linha entre"><h2>O que falar</h2><button data-folha="editarRoteiro" data-id="${h(id)}">Editar</button></div><div class="falas">${falas.map(f => `<div class="${f.id}"><h3>${h(f.titulo)}${f.editado ? ' (editado)' : ''}</h3><p>${h(f.texto)}</p></div>`).join('')}</div></section>
+    const script = vendida || e.bloqueada ? '' : `<section><div class="linha entre"><h2>O que falar</h2><button data-folha="editarRoteiro" data-id="${h(id)}">Editar</button></div><div class="falas">${falas.map(f => `<div class="${f.id}"><h3>${h(f.titulo)}${f.editado ? ' (editado)' : ''}</h3><p>${h(f.texto)}</p>${f.id === 'como' ? cena('pedido', 720, 675, 'Celular com três produtos, um deles marcado, e o pedido voando para a loja') : ''}</div>`).join('')}</div></section>
       <section><h2>Se a pessoa disser…</h2><div>${L.OBJECOES.map(([q, r]) => `<details name="obj"><summary>${h(q)}</summary><p>${h(r)}</p></details>`).join('')}</div></section>`;
     return `<div class="frente" style="--cor:${corDe(e)};--esc:${escuroDe(e)}">${cab(e.nome, sub(e))}${loja(e)}</div><div class="corpo"><section>${contatos}<div class="linha">${tag(e)}<span class="tag">${h(L.SITE[e.site])}</span>${!e.bloqueada && !vendida ? `<span class="tag">Melhor hora: ${s.melhor.map(([a, b]) => `${a}h às ${b}h`).join(' ou ')}</span>` : ''}</div>${detalhe(e) && !vendida ? `<p><b>${h(detalhe(e))}</b></p>` : ''}${e.contato ? `<p>Falar com ${h(e.contato)}</p>` : ''}${e.notas ? `<p style="white-space:pre-wrap">${h(e.notas)}</p>` : ''}</section>${venda}${script}
       <section><h2>Histórico</h2>${e.hist?.length ? `<ul class="lista">${[...e.hist].reverse().map(x => `<li style="padding:10px 0"><b>${h(EVENTO[x.tipo] || x.tipo)}</b> <span class="fraca">${L.dataCurta(x.t)} às ${h(x.t.slice(11, 16))}</span>${x.nota ? `<br>${h(x.nota)}` : ''}</li>`).join('')}</ul>` : '<p class="fraca">Nenhum contato ainda.</p>'}</section>
@@ -202,17 +206,20 @@ async function salvar(col, id, valor, ok, desfazer) {
 async function resultado(id, tipo, d = {}) {
   const e = empresa(id), novo = { ...semId(e), ...L.registrar(e, tipo, d, agora()) };
   const texto = { nao_atendeu: `Anotado. Ligar de novo ${quando(novo.retorno || agora())}`, retornar: 'Retorno salvo', reuniao: 'Reunião marcada', vendeu: 'Venda registrada!', recusou: 'Recusa anotada', bloquear: 'Empresa fora da fila', reabrir: 'Voltou para disponíveis' }[tipo];
-  const cartao = $('#proxima');
+  const cartao = $('#proxima'), antes = L.ligacoesDoDia(lista(), agora());
   atual = null; folha.close();
   if (cartao && !matchMedia('(prefers-reduced-motion:reduce)').matches) await cartao.animate([{}, { transform: 'translateX(110%) rotate(5deg)', opacity: 0 }], { duration: 260, easing: 'ease-in' }).finished;
   const salvou = await salvar('empresas', id, novo, texto, () => salvar('empresas', id, semId(e), 'Desfeito'));
-  if (salvou && tipo === 'vendeu') comemorar({ ...novo, id });
+  const meta = cfg().metaDia, bateu = salvou && antes < meta && L.ligacoesDoDia([...lista().filter(x => x.id !== id), novo], agora()) >= meta;
+  const festaMeta = () => bateu && comemorar('#5b2a8f', cena('meta', 900, 506), 'Meta batida!', `<p>${meta} ligações hoje. A rua inteira está acesa por sua causa.</p>`);
+  if (salvou && tipo === 'vendeu') comemorar(fundoDe(novo), cena('venda', 640, 572), 'Vendeu!', `<p>${h(e.nome)} vai ganhar um ponto bom na internet.</p><p class="mais">+ ${L.reais(cfg().comissao)}</p><p>Libera quando o cliente pagar.</p>`, festaMeta);
+  else festaMeta();
   if (salvou && cartao) $('#proxima')?.animate([{ transform: 'translateY(24px)', opacity: 0 }, {}], { duration: 320, easing: 'ease-out' });
 }
-function comemorar(e) {
-  const f = document.createElement('div'); f.id = 'festa'; f.style.setProperty('--cor', fundoDe(e)); compassar(f, seg());
-  f.innerHTML = `<div>${loja(e)}${titulo('Vendeu!', 2)}<p>${h(e.nome)} vai ganhar um ponto bom na internet.</p><p class="mais">+ ${L.reais(cfg().comissao)}</p><p>Libera quando o cliente pagar.</p><button class="forte">Continuar</button></div>`;
-  const fim = () => { f.remove(); tela.focus({ preventScroll: true }); };
+function comemorar(cor, imagem, nome, texto, depois) {
+  const f = document.createElement('div'); f.id = 'festa'; f.style.setProperty('--cor', cor); compassar(f, seg());
+  f.innerHTML = `<div>${imagem}${titulo(nome, 2)}${texto}<button class="forte">Continuar</button></div>`;
+  const fim = () => { f.remove(); tela.focus({ preventScroll: true }); depois?.(); };
   f.querySelector('button').onclick = fim; f.onkeydown = ev => ev.key === 'Escape' && fim();
   document.body.append(f); f.querySelector('button').focus();
   if (!parado()) festa(f, raiz.classList.contains('leve') ? 24 : 60);
