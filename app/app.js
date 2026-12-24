@@ -34,7 +34,7 @@ function digitar() {
   const a = document.createElement('span'), b = document.createElement('span'); b.className = 'resto'; p.replaceChildren(a, b);
   let n = -1;
   const passo = () => {
-    const k = Math.max(0, Math.min(texto.length, Math.floor((seg() - digitaEm) * 75)));
+    const k = Math.max(0, Math.min(texto.length, Math.floor((seg() - digitaEm) * 110)));
     if (k !== n) { n = k; a.textContent = texto.slice(0, k); b.textContent = texto.slice(k); }
     if (k < texto.length && p.isConnected) quadro = requestAnimationFrame(passo); else p.textContent = texto;
   };

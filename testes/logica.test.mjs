@@ -64,3 +64,11 @@ test('importa, normaliza e pula repetidas', () => {
 test('conta só ligações de hoje', () => {
   assert.equal(L.ligacoesDoDia([E({ hist: [{ t: '2026-12-23T09:00', tipo: 'nao_atendeu' }, { t: '2026-12-23T23:59', tipo: 'recusou' }, { t: '2026-12-22T09:00', tipo: 'recusou' }, { t: '2026-12-23T09:00', tipo: 'reabrir' }] })], '2026-12-23T12:00'), 2);
 });
+
+test('todo roteiro explica o pedido pronto no WhatsApp, com ou sem dor própria', () => {
+  for (const segmento of Object.keys(L.SEGMENTOS)) for (const dor of ['', 'Dor da empresa.']) {
+    const e = E({ segmento, dor }), r = L.roteiro(e, cfg, '2026-12-23T10:00'), p = id => r.find(x => x.id === id).texto;
+    for (const t of [p('gancho'), L.mensagemWhats(e, cfg)]) { assert.match(t, /pront[oa] no seu WhatsApp/); assert.doesNotMatch(t, /undefined/); if (dor) assert.match(t, /Dor da empresa/); }
+    assert.match(p('como'), /mensagem já escrita, por exemplo: “Oi!/);
+  }
+});

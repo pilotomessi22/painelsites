@@ -26,47 +26,62 @@ export const SITE = { nao: 'Site não encontrado', link: 'Só link na bio', veri
 // melhor = horas em que o dono costuma ter folga para atender
 export const SEGMENTOS = {
   restaurante: { nome: 'Restaurante e lanchonete', melhor: [[10, 11], [15, 18]], busca: 'lugar para comer',
-    gancho: 'Quem quer ver o cardápio hoje precisa chamar e esperar alguém responder. No fim de semana cheio, muita gente desiste.',
-    pergunta: 'Hoje, como o cliente vê o cardápio de vocês?', extras: ['Cardápio completo dentro do site', 'Página de reservas para feriado e alta temporada'] },
+    gancho: 'Quem quer pedir pelo WhatsApp pergunta o cardápio, o preço, a entrega, e alguém precisa parar para responder um por um.',
+    clique: 'o cliente vê o cardápio, escolhe os pratos', chega: 'o pedido', exemplo: 'Oi! Quero 2 pratos do dia e 1 suco, para entregar no Centro.',
+    pergunta: 'Hoje, como o cliente vê o cardápio de vocês?', extras: ['Cardápio com mais itens e fotos', 'Página de reservas para feriado e alta temporada'] },
   barbearia: { nome: 'Barbearia', melhor: [[9, 11], [14, 16]], busca: 'barbearia',
-    gancho: 'O cliente pergunta preço e horário bem na hora que você está com a máquina na mão, né?',
-    pergunta: 'Hoje, como o pessoal marca horário com vocês?', extras: ['Página de agendamento', 'Página de planos mensais de corte'] },
+    gancho: 'O cliente pergunta preço e horário no WhatsApp bem na hora que você está com a máquina na mão, né?',
+    clique: 'o cliente escolhe o corte, o dia e o horário que prefere', chega: 'o pedido', exemplo: 'Oi! Quero corte e barba, sexta à tarde.',
+    pergunta: 'Hoje, como o pessoal marca horário com vocês?', extras: ['Agenda online com horários livres', 'Página de planos mensais de corte'] },
   salao: { nome: 'Salão e estética', melhor: [[9, 11], [14, 16]], busca: 'salão',
-    gancho: 'Muita cliente quer ver os serviços antes de marcar, e no Instagram as fotos boas vão ficando lá embaixo.',
-    pergunta: 'Quando uma cliente nova chama, o que ela mais pergunta?', extras: ['Página de agendamento', 'Página para noivas e festas'] },
+    gancho: 'Cliente nova pergunta serviço, preço e horário no WhatsApp, e é difícil responder no meio de um atendimento.',
+    clique: 'a cliente escolhe o serviço, o dia e o horário que prefere', chega: 'o pedido', exemplo: 'Oi! Quero escova e manicure, sábado de manhã.',
+    pergunta: 'Quando uma cliente nova chama, o que ela mais pergunta?', extras: ['Agenda online com horários livres', 'Página para noivas e festas'] },
   pousada: { nome: 'Pousada e hospedagem', melhor: [[10, 12], [14, 17]], busca: 'pousada',
-    gancho: 'Quem vem de fora pesquisa no Google antes de reservar. Sem site próprio, a reserva costuma ir para um aplicativo que cobra comissão.',
+    gancho: 'Cada hóspede pergunta as mesmas coisas no WhatsApp: data, quarto, valor, café da manhã. Isso toma um tempão.',
+    clique: 'o hóspede escolhe as datas, o quarto e quantas pessoas vêm', chega: 'o pedido de reserva', exemplo: 'Oi! Quero um quarto de casal, de sexta a domingo, para 2 pessoas.',
     pergunta: 'Hoje, a maioria das reservas chega direto ou por aplicativo?', extras: ['Página de pacotes de feriado', 'Versão do site em espanhol ou inglês'] },
   petshop: { nome: 'Pet shop e veterinário', melhor: [[9, 11], [14, 17]], busca: 'pet shop',
-    gancho: 'Quem procura banho e tosa quer saber rápido o preço, o horário e se vocês buscam em casa.',
-    pergunta: 'O que o pessoal mais pergunta no WhatsApp de vocês?', extras: ['Página de agendamento de banho e tosa', 'Página de planos mensais'] },
+    gancho: 'No WhatsApp é sempre a mesma conversa: qual o porte, qual o serviço, se busca em casa.',
+    clique: 'o cliente escolhe o porte do pet, o serviço e o dia', chega: 'o pedido', exemplo: 'Oi! Quero banho e tosa para um cachorro pequeno, na quinta.',
+    pergunta: 'O que o pessoal mais pergunta no WhatsApp de vocês?', extras: ['Agenda online com horários livres', 'Página de planos mensais'] },
   academia: { nome: 'Academia e pilates', melhor: [[10, 12], [14, 16]], busca: 'academia',
-    gancho: 'Em janeiro muita gente procura onde treinar. Quem mostra horário, plano e foto do espaço sai na frente.',
+    gancho: 'Quem quer começar pergunta horário, plano e como faz para conhecer, e alguém responde tudo de novo a cada pessoa.',
+    clique: 'o aluno vê os horários, escolhe a aula e o melhor dia', chega: 'o pedido', exemplo: 'Oi! Quero conhecer a aula de terça, no fim da tarde.',
     pergunta: 'Quem quer conhecer o espaço hoje faz como?', extras: ['Página de aula experimental', 'Página com a grade de horários'] },
   clinica: { nome: 'Clínica e consultório', melhor: [[9, 11], [14, 17]], busca: 'clínica',
-    gancho: 'Antes de marcar, o paciente quer saber quem atende, onde fica e como marcar. Um site deixa isso claro.',
+    gancho: 'Antes de marcar, o paciente pergunta quem atende, onde fica e quais os horários, e a recepção repete isso o dia todo.',
+    clique: 'o paciente escolhe a especialidade e o melhor período', chega: 'o pedido', exemplo: 'Oi! Quero marcar uma consulta, de preferência de manhã.',
     pergunta: 'Como um paciente novo costuma achar vocês?', extras: ['Página para cada especialidade', 'Página de dúvidas frequentes'] },
   oficina: { nome: 'Oficina e autopeças', melhor: [[9, 11], [14, 16]], busca: 'oficina',
-    gancho: 'Quando o carro dá problema, a pessoa pega o celular e chama a primeira oficina que passa confiança.',
-    pergunta: 'Hoje os clientes novos chegam mais por indicação ou pela internet?', extras: ['Página de pedido de orçamento', 'Página para cada serviço'] },
+    gancho: 'No WhatsApp você precisa perguntar o carro, o ano e o problema antes de conseguir ajudar.',
+    clique: 'o cliente escolhe o serviço e coloca o modelo e o ano do carro', chega: 'o pedido', exemplo: 'Oi! Quero um orçamento de freio para um carro 2015.',
+    pergunta: 'Hoje os clientes novos chegam mais por indicação ou pela internet?', extras: ['Página para cada serviço', 'Página de dúvidas frequentes'] },
   loja: { nome: 'Loja e comércio', melhor: [[10, 12], [14, 17]], busca: 'loja',
-    gancho: 'O cliente pergunta se tem, quanto custa e se entrega. Com tudo no site, ele já chega decidido.',
+    gancho: 'O cliente pergunta se tem, quanto custa e se entrega, e alguém responde a mesma coisa várias vezes.',
+    clique: 'o cliente vê os produtos, escolhe o que quer, o tamanho e a cor', chega: 'o pedido', exemplo: 'Oi! Quero a blusa azul, tamanho M, para retirar na loja.',
     pergunta: 'Vocês vendem mais na loja ou pelo WhatsApp?', extras: ['Vitrine com mais produtos', 'Página de promoções'] },
   passeio: { nome: 'Passeio e turismo', melhor: [[8, 9], [16, 19]], busca: 'passeio',
-    gancho: 'O turista decide o passeio um dia antes, pelo celular. Ele quer ver a rota, o horário e o preço na hora.',
+    gancho: 'O turista pergunta a rota, o horário, o preço e se tem vaga, tudo no WhatsApp e em cima da hora.',
+    clique: 'o turista escolhe o passeio, o dia e quantas pessoas vão', chega: 'o pedido', exemplo: 'Oi! Quero o passeio de barco no sábado, para 4 pessoas.',
     pergunta: 'O turista hoje acha vocês como?', extras: ['Página para cada passeio', 'Versão do site em espanhol ou inglês'] },
   confeitaria: { nome: 'Confeitaria e padaria', melhor: [[10, 12], [14, 16]], busca: 'confeitaria',
-    gancho: 'Encomenda de bolo é muita pergunta: tamanho, sabor, data. O site já faz essas perguntas por você.',
-    pergunta: 'Como a pessoa faz uma encomenda com vocês hoje?', extras: ['Página de encomendas', 'Cardápio de festas e datas especiais'] },
+    gancho: 'Encomenda de bolo no WhatsApp é muita pergunta: tamanho, sabor, recheio, data.',
+    clique: 'o cliente escolhe o tamanho, o sabor e a data', chega: 'a encomenda', exemplo: 'Oi! Quero um bolo de chocolate para 20 pessoas, no dia 15.',
+    pergunta: 'Como a pessoa faz uma encomenda com vocês hoje?', extras: ['Cardápio de festas e datas especiais', 'Página com mais produtos e fotos'] },
   outro: { nome: 'Outro', melhor: [[9, 11], [14, 17]], busca: 'esse serviço',
-    gancho: 'Muita gente pesquisa no Google antes de comprar. Quem tem um site bem feito passa mais confiança.',
+    gancho: 'No WhatsApp as perguntas se repetem: o que tem, quanto custa, como funciona.',
+    clique: 'o cliente vê as opções e escolhe o que precisa', chega: 'o pedido', exemplo: 'Oi! Vi no site e quero esse serviço para a semana que vem.',
     pergunta: 'Hoje, como os clientes novos acham vocês?', extras: ['Página para cada serviço', 'Página de dúvidas frequentes'] },
 };
+// vale para todo site vendido: o cliente escolhe no site e o WhatsApp abre com a mensagem escrita
+const noSite = s => `Com um site de vocês, ${s.clique}, toca num botão e ${s.chega} já chega pronto no seu WhatsApp. É menos trabalho para vocês.`.replace('a encomenda já chega pronto', 'a encomenda já chega pronta');
 export const segmento = e => SEGMENTOS[e.segmento] || SEGMENTOS.outro;
 export const bomHorario = (e, agora) => { const h = +agora.slice(11, 13); return segmento(e).melhor.some(([a, b]) => h >= a && h < b); };
 
 export const OBJECOES = [
   ['Já tenho Instagram', 'E o Instagram de vocês continua sendo muito importante. O site trabalha junto: a pessoa vê o post, entra no site, acha preço, endereço e já chama no WhatsApp. E quem procura no Google também encontra vocês.'],
+  ['Já atendo pelo WhatsApp', 'Ótimo, e vai continuar atendendo por lá. A diferença é que o cliente já chega com tudo escolhido no site. Você responde menos pergunta repetida e só confirma.'],
   ['Está caro', 'Entendo. Pensa assim: a mensalidade já cobre a hospedagem, o endereço do site, a manutenção e os ajustes pequenos. E a montagem dá para parcelar no cartão. Quantos clientes a mais por mês já pagariam isso?'],
   ['Vou pensar', 'Claro, sem pressa. Só para eu te ajudar: ficou dúvida no preço ou em como o site vai funcionar? Se quiser, você vê a demonstração primeiro e pensa depois.'],
   ['Não tenho tempo', 'Por isso mesmo a gente faz tudo. Você só confere no final. Posso marcar 10 minutinhos no horário mais calmo do seu dia?'],
@@ -84,8 +99,9 @@ export function roteiro(e, cfg, agora) {
   const falta = e.site === 'nao' ? ' Só que procurei o site e não achei.' : e.site === 'link' ? ' Só que na bio só tem um link simples, ainda não tem um site de vocês.' : '';
   const passos = [
     ['abertura', 'Comece assim', `Oi, tudo bem? Aqui é a ${v}, da Ponto Bom Digital. Eu trabalho com o Italo, de Araruama, que cria sites profissionais. É com o dono que eu falo?`],
-    ['gancho', 'O gancho', `${entrada}${falta} ${e.dor || s.gancho}`],
+    ['gancho', 'O gancho', `${entrada}${falta} ${e.dor || s.gancho} ${noSite(s)}`],
     ['pergunta', 'Pergunte e escute', s.pergunta],
+    ['como', 'Explique o site', `Funciona assim: ${s.clique}. Aí toca no botão e o WhatsApp abre com a mensagem já escrita, por exemplo: “${s.exemplo}” Você não precisa ficar perguntando tudo, só confere e confirma.`],
     ['convite', 'Faça o convite', 'O Italo pode te mostrar como ficaria o site de vocês. São 10 minutinhos, sem compromisso. Fica melhor amanhã de manhã ou de tarde?'],
     ['preco', 'Só se perguntar o preço', promo
       ? `A montagem está ${reais(t.montagem)}, e depois são ${reais(t.mensal)} por mês, já com hospedagem, manutenção e ajustes pequenos. Esse preço vale até ${dataCurta(cfg.promoAte)}. Depois vai para ${reais(797)} mais ${reais(187)} por mês. Quem fecha antes continua pagando o preço menor.`
@@ -102,7 +118,7 @@ export function roteiro(e, cfg, agora) {
 export function mensagemWhats(e, cfg) {
   const v = cfg.vendedora || '[seu nome]';
   const porque = e.elogio ? `Vi o Instagram de vocês e gostei muito ${e.elogio}.` : `Achei vocês pesquisando ${segmento(e).busca} em ${e.cidade}.`;
-  return `Oi, tudo bem? Aqui é a ${v}, da Ponto Bom Digital. Trabalho com o Italo, de Araruama, que cria sites profissionais.\n\n${porque} ${e.dor || segmento(e).gancho}\n\nQuer ver uma demonstração de como ficaria o site de vocês, sem compromisso?`;
+  return `Oi, tudo bem? Aqui é a ${v}, da Ponto Bom Digital. Trabalho com o Italo, de Araruama, que cria sites profissionais.\n\n${porque} ${e.dor || segmento(e).gancho}\n\n${noSite(segmento(e))}\n\nQuer ver uma demonstração de como ficaria o site de vocês, sem compromisso?`;
 }
 export const mensagemReuniao = (e, cfg) => `Oi! Aqui é a ${cfg.vendedora || '[seu nome]'}, da Ponto Bom Digital. Confirmando a conversa com o Italo sobre o site: dia ${dataCurta(e.reuniao)}, às ${e.reuniao.slice(11)}. Qualquer mudança, me avisa por aqui. Até lá!`;
 
