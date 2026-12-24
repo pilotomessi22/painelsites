@@ -16,6 +16,36 @@ const escolhas = (nome, itens, atual) => `<div class="escolhas">${itens.map(([v,
 const EVENTO = { nao_atendeu: 'Não atendeu', retornar: 'Pediu para ligar depois', reuniao: 'Marcou reunião', vendeu: 'Vendeu', recusou: 'Recusou', bloquear: 'Pediu para não ligar', reabrir: 'Voltou para a lista' };
 
 $('nav').innerHTML = [['hoje', 'Hoje'], ['empresas', 'Empresas'], ['agenda', 'Agenda'], ['comissao', 'Comissão'], ['gestao', 'Gestão']].map(([k, t]) => `<a href="#${k}">${icone(k)}<span>${t}</span></a>`).join('');
+// Movimento. Todo laço lê o relógio (--t) e toda entrada lê a hora em que a tela abriu (--e): redesenhar não reinicia nada.
+const raiz = document.documentElement, seg = () => performance.now() / 1000, parado = () => raiz.classList.contains('sem-motion') || matchMedia('(prefers-reduced-motion:reduce)').matches;
+const letras = t => { let i = 0; return `<span class="letras" aria-hidden="true">${String(t).split(' ').map(p => `<span>${[...p].map(c => `<i style="--i:${i++}">${h(c)}</i>`).join('')}</span>`).join(' ')}</span>`; };
+const titulo = (t, n = 1) => `<h${n} aria-label="${h(t)}">${letras(t)}</h${n}>`;
+const compassar = (el, desde) => { el.style.setProperty('--t', `${-seg()}s`); el.style.setProperty('--e', `${desde - seg()}s`); };
+// fora da vista, a animação dorme
+const olho = new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle('fora', !x.isIntersecting)));
+const vigiar = () => { olho.disconnect(); tela.querySelectorAll('.cena,.vitrine,.nota,.cabeca,.preco,.lista>li').forEach(x => olho.observe(x)); };
+let digitado = '', digitaEm = 0, quadro = 0;
+// o texto inteiro já ocupa o lugar dele; só a cor aparece letra por letra
+function digitar() {
+  const p = $('#proxima .gancho'); cancelAnimationFrame(quadro);
+  if (!p || parado()) return;
+  const texto = p.textContent, chave = $('#proxima button').dataset.abrir;
+  if (digitado !== chave) { digitado = chave; digitaEm = seg() + .5; }
+  const a = document.createElement('span'), b = document.createElement('span'); b.className = 'resto'; p.replaceChildren(a, b);
+  let n = -1;
+  const passo = () => {
+    const k = Math.max(0, Math.min(texto.length, Math.floor((seg() - digitaEm) * 75)));
+    if (k !== n) { n = k; a.textContent = texto.slice(0, k); b.textContent = texto.slice(k); }
+    if (k < texto.length && p.isConnected) quadro = requestAnimationFrame(passo); else p.textContent = texto;
+  };
+  passo();
+}
+function movimento(ligado) { raiz.classList.toggle('sem-motion', !ligado); try { localStorage.setItem('movimento', ligado ? '1' : '0'); } catch {} }
+try { if (localStorage.getItem('movimento') === '0') raiz.classList.add('sem-motion'); } catch {}
+// aparelho fraco fica só com o essencial: decide pela memória ou medindo os quadros de verdade
+if (navigator.deviceMemory <= 2 || navigator.connection?.saveData) raiz.classList.add('leve');
+else setTimeout(() => { let q = 0, t0 = 0; const medir = t => { if (document.hidden) return; t0 ||= t; if (t - t0 < 2000) { q++; requestAnimationFrame(medir); } else if (q < 80) raiz.classList.add('leve'); }; requestAnimationFrame(medir); }, 3500);
+let abaAntes = '', entrouEm = 0, htmlAntes = '';
 let filtro = 'disponivel', busca = '', feitasAntes = null;
 
 /* ---------- telas ---------- */
@@ -24,7 +54,7 @@ const sub = e => `${h(L.segmento(e).nome)}, ${h(e.cidade)}${e.exemplo ? ' (exemp
 const detalhe = e => e.status === 'reuniao' ? 'Reunião ' + quando(e.reuniao) : e.status === 'vendida' ? `${L.reais(e.venda.montagem)} + ${L.reais(e.venda.mensal)} por mês` : e.status === 'recusada' ? e.motivo : e.retorno ? 'Ligar ' + quando(e.retorno) : '';
 const item = e => `<li><button class="item" data-abrir="${h(e.id)}">${loja(e)}<b>${h(e.nome)}</b><span class="p fraca">${sub(e)}</span>${detalhe(e) ? `<span class="p">${h(detalhe(e))}</span>` : ''}${tag(e)}</button></li>`;
 const linhasComissao = () => L.comissoes(lista(), dados.pagamentos, cfg());
-const dinheiro = l => { const seu = L.soma(l, 'paga') + L.soma(l, 'liberada'); return `<div class="nota"><svg class="gui" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<path d="M-10 ${20 + i * 8}q40-${50 - i * 3} 80 0t80 0 80 0 80 0"/>`).join('')}</svg><div class="seu">${selo('#ff9a1f')}<p>Já é seu<b>${L.reais(seu)}</b></p></div><dl class="dinheiro"><div><dt>Já recebeu</dt><dd>${L.reais(L.soma(l, 'paga'))}</dd></div><div><dt>Liberado</dt><dd>${L.reais(L.soma(l, 'liberada'))}</dd></div><div><dt>Aguardando</dt><dd>${L.reais(L.soma(l, 'aguardando'))}</dd></div></dl></div>`; };
+const dinheiro = l => { const seu = L.soma(l, 'paga') + L.soma(l, 'liberada'); return `<div class="nota"><svg class="gui" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<path d="M-10 ${20 + i * 8}q40-${50 - i * 3} 80 0t80 0 80 0 80 0"/>`).join('')}</svg><div class="seu">${selo('#ff9a1f')}<p>Já é seu<b><span class="sr">${L.reais(seu)}</span>${letras(L.reais(seu))}</b></p></div><dl class="dinheiro"><div><dt>Já recebeu</dt><dd>${L.reais(L.soma(l, 'paga'))}</dd></div><div><dt>Liberado</dt><dd>${L.reais(L.soma(l, 'liberada'))}</dd></div><div><dt>Aguardando</dt><dd>${L.reais(L.soma(l, 'aguardando'))}</dd></div></dl></div>`; };
 
 
 const vazia = () => `<div class="vazio"><h2>Nenhuma empresa ainda</h2><p>Traga a sua lista ou carregue exemplos para testar.</p><div class="linha"><button class="forte" data-folha="importar">Importar lista</button><button data-acao="exemplos">Carregar exemplos</button></div></div>`;
@@ -36,26 +66,26 @@ const TELAS = {
     const l = linhasComissao(), promo = L.tabelaDoDia(t, c) === 'promo', dias = Math.round((new Date(c.promoAte + 'T00:00') - new Date(t.slice(0, 10) + 'T00:00')) / 864e5) + 1;
     const passos = e && L.roteiro(e, c, t);
     const hora = +t.slice(11, 13), hd = hora < 12 ? 'manha' : hora < 18 ? 'tarde' : 'noite', oi = { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite' }[hd];
-    return `<header class="ceu ${hd}"><div class="dentro"><div class="logo">${hd === 'manha' ? marca() : marca('#fff', '#2b3bff')}Ponto Bom Digital</div><h1>${oi}${c.vendedora ? ', ' + h(c.vendedora) : '!'}</h1><p>${falta ? (n ? `${n} de ${c.metaDia} ligações. Cada uma acende uma janela.` : `Cada ligação acende uma janela. Hoje são ${c.metaDia}.`) : `Rua toda acesa! ${n} ligações hoje.`}</p></div>${rua(n, c.metaDia, feitasAntes, hd === 'noite')}</header>
-      <div class="caixa sobe">${e ? `<section class="proxima" id="proxima" style="--cor:${fundoDe(e)}"><div class="vitrine">${loja(e)}</div><div class="linha">${tag(e)}<span class="tag">${e.status === 'retornar' ? 'Pediu retorno ' + h(quando(e.retorno)) : L.bomHorario(e, t) ? 'Bom horário agora' : 'Próxima da fila'}</span></div>
-        <div><h2>${h(e.nome)}</h2><p class="fraca">${sub(e)}</p></div><p class="gancho">${h(passos[1].texto)}</p>
+    return `<header class="ceu ${hd}"><div class="dentro"><div class="logo">${hd === 'manha' ? marca() : marca('#fff', '#2b3bff')}Ponto Bom Digital</div>${titulo(oi + (c.vendedora ? ', ' + c.vendedora : '!'))}<p>${falta ? (n ? `${n} de ${c.metaDia} janelas acesas hoje` : 'Cada ligação acende uma janela.') : `Rua toda acesa! ${n} ligações hoje.`}</p></div>${rua(n, c.metaDia, feitasAntes, hd === 'noite')}</header>
+      <div class="caixa sobe">${e ? `<section class="proxima" id="proxima" style="--cor:${fundoDe(e)}"><div class="vitrine"><i class="raios"></i>${loja(e)}${[0, 1, 2, 3].map(n => `<i class="brilho" style="--n:${n}"></i>`).join('')}</div><div class="linha">${tag(e)}<span class="tag">${e.status === 'retornar' ? 'Pediu retorno ' + h(quando(e.retorno)) : L.bomHorario(e, t) ? 'Bom horário agora' : 'Próxima da fila'}</span></div>
+        <div>${titulo(e.nome, 2)}<p class="fraca">${sub(e)}</p></div><p class="gancho">${h(passos[1].texto)}</p>
         <div class="acoes"><button class="forte" data-abrir="${h(e.id)}">${icone('fone')}Ver roteiro e ligar</button></div></section>`
       : es.length ? `<section class="proxima"><h2>Fila em dia</h2><p>Ninguém para ligar agora. Quem pediu retorno aparece aqui na hora certa.</p></section>` : vazia()}
       <section class="preco"><p>Preço de hoje<b>${L.reais(promo ? 497 : 797)}</b><span>+ ${L.reais(promo ? 147 : 187)} por mês</span></p>${promo ? `<p class="conta"><b>${dias}</b>${dias > 1 ? 'dias para subir' : 'último dia'}</p>` : ''}</section></div>
       <div class="caixa duas"><section><h2>Reuniões de hoje</h2>${reunioes.length ? `<ul class="lista">${reunioes.map(item).join('')}</ul>` : '<p class="fraca">Nenhuma reunião hoje.</p>'}</section><section><h2>Sua comissão</h2>${dinheiro(l)}</section></div>`;
   },
   empresas() {
-    return `<div class="caixa cabeca e"><div class="linha entre"><h1>Empresas</h1><button data-folha="empresa">Adicionar</button></div>
+    return `<div class="caixa cabeca e"><div class="flutua">${icone('empresas')}</div><div class="linha entre">${titulo('Empresas')}<button data-folha="empresa">Adicionar</button></div>
       <label for="busca">Buscar<input id="busca" type="search" placeholder="Nome, cidade ou tipo" value="${h(busca)}"></label></div><div class="caixa" id="resultados">${resultados()}</div>`;
   },
   agenda() {
     const es = lista().filter(e => !e.bloqueada), t = agora(), l = es.flatMap(e => e.status === 'reuniao' ? [{ e, em: e.reuniao }] : e.status === 'retornar' && e.retorno ? [{ e, em: e.retorno }] : []).sort((a, b) => a.em.localeCompare(b.em));
     const dias = [...new Set(l.map(x => x.em.slice(0, 10)))], c = cfg();
-    return `<div class="caixa cabeca a"><h1>Agenda</h1><p class="fraca">Reuniões do Italo e retornos combinados. Horário de reunião: ${h(c.horaIni)} às ${h(c.horaFim)}.</p></div><div class="caixa">${dias.map(d => `<section><h2>${h(quando(d + 'T00:00').replace(/ às.*/, ''))}${d < t.slice(0, 10) ? ' (sem resultado)' : ''}</h2><ul class="lista">${l.filter(x => x.em.startsWith(d)).map(x => item(x.e)).join('')}</ul></section>`).join('') || '<div class="vazio"><h2>Agenda livre</h2><p>As reuniões aparecem aqui quando você marca no fim da ligação.</p></div>'}</div>`;
+    return `<div class="caixa cabeca a"><div class="flutua">${icone('agenda')}</div>${titulo('Agenda')}<p class="fraca">Reuniões do Italo e retornos combinados. Horário de reunião: ${h(c.horaIni)} às ${h(c.horaFim)}.</p></div><div class="caixa">${dias.map(d => `<section><h2>${h(quando(d + 'T00:00').replace(/ às.*/, ''))}${d < t.slice(0, 10) ? ' (sem resultado)' : ''}</h2><ul class="lista">${l.filter(x => x.em.startsWith(d)).map(x => item(x.e)).join('')}</ul></section>`).join('') || '<div class="vazio"><h2>Agenda livre</h2><p>As reuniões aparecem aqui quando você marca no fim da ligação.</p></div>'}</div>`;
   },
   comissao() {
     const l = linhasComissao(), c = cfg(), nome = { aguardando: 'Cliente ainda não pagou', liberada: 'Liberada', paga: 'Recebida' };
-    return `<div class="caixa cabeca c"><h1>Comissão</h1><p>${L.reais(c.comissao)} por site vendido, liberados quando o cliente paga.</p></div><div class="caixa">${dinheiro(l)}</div>
+    return `<div class="caixa cabeca c"><div class="flutua">${icone('comissao')}</div>${titulo('Comissão')}<p>${L.reais(c.comissao)} por site vendido, liberados quando o cliente paga.</p></div><div class="caixa">${dinheiro(l)}</div>
       <div class="caixa"><h2>Venda por venda</h2>${l.length ? `<ul class="lista">${l.map(x => `<li><button class="item" data-abrir="${h(x.id)}">${loja(empresa(x.id))}<b>${h(x.nome)}</b><span class="p fraca">${h(x.desc)}, ${L.dataCurta(x.data)}</span><span class="p linha">${x.situacao === 'paga' ? selo() : ''}${nome[x.situacao]}</span><b class="valor">${L.reais(x.valor)}</b></button></li>`).join('')}</ul>` : '<p class="fraca">A primeira venda aparece aqui.</p>'}</div>`;
   },
   gestao() {
@@ -63,11 +93,11 @@ const TELAS = {
     const lig = ev.filter(x => x.tipo !== 'reabrir' && x.tipo !== 'vendeu').length, funil = [['Ligações', lig], ['Reuniões marcadas', n('reuniao')], ['Vendas', n('vendeu')], ['Recusas', n('recusou') + n('bloquear')]], max = Math.max(1, ...funil.map(x => x[1]));
     const vend = es.filter(e => e.status === 'vendida'), pg = id => dados.pagamentos[id] || {}, mensal = vend.filter(e => pg(e.id).clientePagou).reduce((t, e) => t + e.venda.mensal, 0);
     const esperando = vend.filter(e => !pg(e.id).clientePagou), aPagar = linhasComissao().filter(x => x.situacao === 'liberada');
-    return `<div class="caixa cabeca g"><h1>Gestão</h1><p class="fraca">Parte do Italo. Nesta versão não há senha, então quem abre o painel vê tudo.</p></div>
+    return `<div class="caixa cabeca g"><div class="flutua">${icone('gestao')}</div>${titulo('Gestão')}<p class="fraca">Parte do Italo. Nesta versão não há senha, então quem abre o painel vê tudo.</p></div>
       <div class="caixa duas"><section><h2>Clientes para confirmar pagamento</h2>${esperando.length ? `<ul class="lista">${esperando.map(e => `<li class="linha entre" style="padding:12px 0"><span><b>${h(e.nome)}</b><br><span class="p">${L.reais(e.venda.montagem)}, ${h(e.venda.forma)}${e.venda.desconto ? `. <span class="alerta">Desconto de ${h(e.venda.desconto)}%, confira</span>` : ''}</span></span><button data-acao="clientePagou" data-id="${h(e.id)}">Cliente pagou</button></li>`).join('')}</ul>` : '<p class="fraca">Nenhum pagamento pendente.</p>'}</section>
       <section><h2>Comissão para pagar</h2>${aPagar.length ? `<p><b>${L.reais(aPagar.reduce((t, x) => t + x.valor, 0))}</b> no total</p><ul class="lista">${aPagar.map(x => `<li class="linha entre" style="padding:12px 0"><span><b>${h(x.nome)}</b><br><span class="p">${h(x.desc)}, ${L.reais(x.valor)}</span></span><button data-acao="comissaoPaga" data-id="${h(x.id)}" data-extra="${x.extra}">Já paguei</button></li>`).join('')}</ul>` : '<p class="fraca">Nenhuma comissão para pagar.</p>'}</section></div>
       <div class="caixa duas"><section><h2>Resultado deste mês</h2>${funil.map(([t, v]) => `<div class="barra"><span>${t}</span><i style="width:${v / max * 100}%"></i><b>${v}</b></div>`).join('')}<p>Mensalidades ativas: <b>${L.reais(mensal)} por mês</b></p></section>
-      <section><h2>Lista de empresas</h2><div class="linha"><button class="forte" data-folha="importar">Importar lista</button><button data-folha="empresa">Adicionar uma</button><button data-acao="exportar">Copiar cópia de segurança</button>${es.some(e => e.exemplo) ? '<button class="perigo" data-acao="limparExemplos">Apagar exemplos</button>' : ''}</div><h2>Ajustes</h2><div class="linha"><button data-folha="ajustes">Nome, meta e horários</button></div></section></div>`;
+      <section><h2>Lista de empresas</h2><div class="linha"><button class="forte" data-folha="importar">Importar lista</button><button data-folha="empresa">Adicionar uma</button><button data-acao="exportar">Copiar cópia de segurança</button>${es.some(e => e.exemplo) ? '<button class="perigo" data-acao="limparExemplos">Apagar exemplos</button>' : ''}</div><h2>Ajustes</h2><div class="linha"><button data-folha="ajustes">Nome, meta e horários</button><button data-acao="movimento" aria-pressed="${!raiz.classList.contains('sem-motion')}">Animações neste aparelho: ${raiz.classList.contains('sem-motion') ? 'desligadas' : 'ligadas'}</button></div></section></div>`;
   },
 };
 function resultados() {
@@ -79,14 +109,18 @@ function resultados() {
 }
 
 const aba = () => TELAS[location.hash.slice(1)] ? location.hash.slice(1) : 'hoje';
+function mostrarResultados() { htmlAntes = ''; $('#resultados').innerHTML = resultados(); vigiar(); }
 function desenhar() {
   const a = aba(), avisos = { aparelho: 'Modo de teste: os dados ficam só neste aparelho.', erro: 'Sem conexão com os dados. Espere voltar antes de registrar.' };
   document.querySelectorAll('nav a').forEach(l => l.hash === '#' + a ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
   $('#aviso').hidden = !avisos[estado.modo]; $('#aviso').textContent = avisos[estado.modo] || '';
-  if (!estado.pronto) { tela.innerHTML = '<div class="caixa"><p>Carregando…</p></div>'; return; }
-  if (a === 'empresas' && document.activeElement?.id === 'busca') { $('#resultados').innerHTML = resultados(); return; }
-  tela.innerHTML = TELAS[a]();
-  if (a === 'hoje') feitasAntes = L.ligacoesDoDia(lista(), agora());
+  if (!estado.pronto) { htmlAntes = ''; tela.innerHTML = '<div class="caixa"><p>Carregando…</p></div>'; return; }
+  if (a === 'empresas' && document.activeElement?.id === 'busca') { mostrarResultados(); return; }
+  const html = TELAS[a]();
+  if (html === htmlAntes) return;
+  if (a !== abaAntes) { abaAntes = a; entrouEm = seg(); }
+  compassar(tela, entrouEm); tela.innerHTML = htmlAntes = html; vigiar();
+  if (a === 'hoje') { digitar(); const n = L.ligacoesDoDia(lista(), agora()); setTimeout(() => feitasAntes = n, feitasAntes === null ? 0 : 1500); }
 }
 
 /* ---------- folha (ficha e formulários) ---------- */
@@ -141,14 +175,14 @@ const FOLHAS = {
   },
 };
 // o aviso pode estar dentro da folha: não some quando ela é redesenhada
-function pintar(html) { const dentro = folha.contains(toast); folha.innerHTML = html; if (dentro) folha.append(toast); }
+function pintar(html) { const dentro = folha.contains(toast); compassar(folha, seg()); raiz.classList.add('coberto'); folha.innerHTML = html; if (dentro) folha.append(toast); }
 function abrir(nome, arg = {}, volta = null) {
   atual = { nome, arg, volta };
   pintar(FOLHAS[nome](arg)); if (!folha.open) folha.showModal(); folha.scrollTop = 0;
   if (nome === 'resultado') conferir(folha.querySelector('form'));
 }
 function fechar() { const v = atual?.volta; if (v && (!v.arg.id || empresa(v.arg.id))) abrir(v.nome, v.arg); else { atual = null; folha.close(); } }
-folha.addEventListener('close', () => document.body.append(toast));
+folha.addEventListener('close', () => { raiz.classList.remove('coberto'); document.body.append(toast); });
 folha.addEventListener('cancel', ev => { ev.preventDefault(); fechar(); });
 
 let tempo;
@@ -176,12 +210,12 @@ async function resultado(id, tipo, d = {}) {
   if (salvou && cartao) $('#proxima')?.animate([{ transform: 'translateY(24px)', opacity: 0 }, {}], { duration: 320, easing: 'ease-out' });
 }
 function comemorar(e) {
-  const f = document.createElement('div'); f.id = 'festa'; f.style.setProperty('--cor', fundoDe(e));
-  f.innerHTML = `<div>${loja(e)}<h2>Vendeu!</h2><p>${h(e.nome)} vai ganhar um ponto bom na internet.</p><p class="mais">+ ${L.reais(cfg().comissao)}</p><p>Libera quando o cliente pagar.</p><button class="forte">Continuar</button></div>`;
+  const f = document.createElement('div'); f.id = 'festa'; f.style.setProperty('--cor', fundoDe(e)); compassar(f, seg());
+  f.innerHTML = `<div>${loja(e)}${titulo('Vendeu!', 2)}<p>${h(e.nome)} vai ganhar um ponto bom na internet.</p><p class="mais">+ ${L.reais(cfg().comissao)}</p><p>Libera quando o cliente pagar.</p><button class="forte">Continuar</button></div>`;
   const fim = () => { f.remove(); tela.focus({ preventScroll: true }); };
   f.querySelector('button').onclick = fim; f.onkeydown = ev => ev.key === 'Escape' && fim();
   document.body.append(f); f.querySelector('button').focus();
-  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) festa(f);
+  if (!parado()) festa(f, raiz.classList.contains('leve') ? 24 : 60);
 }
 function copiar(texto) { navigator.clipboard.writeText(texto).then(() => avisar('Copiado'), () => avisar('Não deu para copiar neste aparelho')); }
 
@@ -201,6 +235,7 @@ const EXEMPLOS = [
 ].map(([nome, segmento, cidade, chance, site, elogio, dor], i) => ({ nome, segmento, cidade, chance, site, elogio, dor, telefone: `2290000000${i + 1}`, instagram: '', status: 'disponivel', hist: [], exemplo: true }));
 
 const ACOES = {
+  movimento() { movimento(raiz.classList.contains('sem-motion')); desenhar(); $('[data-acao=movimento]').focus(); },
   async exemplos() { for (const [i, e] of EXEMPLOS.entries()) if (!await salvar('empresas', 'exemplo-' + (i + 1), e)) return; avisar('Exemplos carregados'); },
   async limparExemplos() { for (const e of lista().filter(x => x.exemplo)) { if (dados.pagamentos[e.id] && !await salvar('pagamentos', e.id, null)) return; if (!await salvar('empresas', e.id, null)) return; } avisar('Exemplos apagados'); },
   exportar: () => copiar(L.exportar(lista())),
@@ -255,7 +290,7 @@ document.addEventListener('submit', async ev => {
 });
 document.addEventListener('input', async ev => {
   const i = ev.target;
-  if (i.id === 'busca') { busca = i.value; $('#resultados').innerHTML = resultados(); }
+  if (i.id === 'busca') { busca = i.value; mostrarResultados(); }
   else if (i.id === 'arquivo') { if (i.files[0]) { $('#colado').value = await i.files[0].text(); previa(); } }
   else if (i.id === 'colado') previa();
   else if (i.id === 'x-valor') $('#x-com').value = (i.value * cfg().extraPct / 100).toFixed(2);
